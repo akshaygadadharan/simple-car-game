@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>3D Cube Dodger</title>
+    <style>
+        body { margin: 0; overflow: hidden; background: #87CEEB; font-family: sans-serif; }
+        #ui { position: absolute; top: 15px; left: 15px; color: white; font-size: 24px; text-shadow: 2px 2px 0 #000; z-index: 10; }
+        #gameover { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #ff3333; font-size: 48px; font-weight: bold; display: none; text-shadow: 2px 2px 0 #000; text-align: center; z-index: 10; }
+    </style>
+</head>
+<body>
+    <div id="ui">Score: <span id="score">0</span></div>
+    <div id="gameover">GAME OVER<br><span style="font-size:24px; color:white;">Press R to Restart</span></div>
+
+    <!-- Import Map to load Three.js directly in the browser -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+            }
+        }
+    </script>
+    
+    <!-- This is the crucial line that loads your game logic -->
+    <script type="module" src="game.js"></script>
+</body>
+</html>
