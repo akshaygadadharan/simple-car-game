@@ -1,28 +1,125 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>3D Cube Dodger</title>
-    <style>
-        body { margin: 0; overflow: hidden; background: #87CEEB; font-family: sans-serif; }
-        #ui { position: absolute; top: 15px; left: 15px; color: white; font-size: 24px; text-shadow: 2px 2px 0 #000; z-index: 10; }
-        #gameover { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #ff3333; font-size: 48px; font-weight: bold; display: none; text-shadow: 2px 2px 0 #000; text-align: center; z-index: 10; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apex Loop — Arcade Racer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div id="ui">Score: <span id="score">0</span></div>
-    <div id="gameover">GAME OVER<br><span style="font-size:24px; color:white;">Press R to Restart</span></div>
 
-    <!-- Import Map to load Three.js directly in the browser -->
-    <script type="importmap">
-        {
-            "imports": {
-                "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
-            }
+<!-- 3D canvas is injected here by main.js (renderer.domElement) -->
+
+<!-- Start Screen -->
+<div id="start-screen">
+    <div class="start-panel">
+        <p class="eyebrow">Sector 04 — Night Circuit</p>
+        <h1>APEX<span class="accent">LOOP</span></h1>
+        <p class="tagline">Three laps. No mercy from traffic.</p>
+
+        <div class="difficulty-card">
+            <span class="difficulty-title">Select Difficulty</span>
+            <div class="difficulty-row">
+                <button class="diff-btn" data-diff="easy">
+                    <span class="diff-name">Easy</span>
+                    <span class="diff-desc">Light traffic, forgiving hits</span>
+                </button>
+                <button class="diff-btn selected" data-diff="medium">
+                    <span class="diff-name">Medium</span>
+                    <span class="diff-desc">Standard traffic &amp; risk</span>
+                </button>
+                <button class="diff-btn" data-diff="hard">
+                    <span class="diff-name">Hard</span>
+                    <span class="diff-desc">Dense, fast, one hit ends it</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="controls-card">
+            <div class="controls-row">
+                <span class="key">W</span>
+                <span class="control-label">Accelerate</span>
+            </div>
+            <div class="controls-row">
+                <span class="key">S</span>
+                <span class="control-label">Brake / Reverse</span>
+            </div>
+            <div class="controls-row">
+                <span class="key">A</span>
+                <span class="control-label">Steer left</span>
+            </div>
+            <div class="controls-row">
+                <span class="key">D</span>
+                <span class="control-label">Steer right</span>
+            </div>
+        </div>
+
+        <button id="start-btn">Start Engine</button>
+    </div>
+</div>
+
+<!-- Countdown Overlay -->
+<div id="countdown-display"></div>
+
+<!-- Crash Overlay -->
+<div id="crash-screen">
+    <div class="crash-panel">
+        <p class="eyebrow crash-eyebrow">Collision Detected</p>
+        <h2>WRECKED</h2>
+        <p class="crash-sub" id="crash-sub">You made it to Lap <span id="crash-lap">1</span> / 3.</p>
+        <button id="restart-btn">Restart Race</button>
+        <button id="menu-btn">Back to Menu</button>
+    </div>
+</div>
+
+<!-- Finish Overlay -->
+<div id="finish-screen">
+    <div class="crash-panel finish-panel">
+        <p class="eyebrow finish-eyebrow">Race Complete</p>
+        <h2>FINISHED!</h2>
+        <p class="crash-sub" id="finish-time">Time: 0:00</p>
+        <button id="finish-restart-btn">Race Again</button>
+        <button id="finish-menu-btn">Back to Menu</button>
+    </div>
+</div>
+
+<!-- HUD -->
+<div id="hud">
+    <div class="hud-panel hud-lap">
+        <span class="hud-label">Lap</span>
+        <span id="lap-value" class="hud-value">1</span>
+        <span class="hud-of">/ 3</span>
+    </div>
+
+    <div class="hud-panel hud-diff">
+        <span id="diff-value" class="hud-diff-value">MEDIUM</span>
+    </div>
+
+    <div class="hud-panel hud-speed">
+        <span id="speed-value" class="hud-value hud-speed-value">0</span>
+        <span class="hud-label">km/h</span>
+    </div>
+</div>
+<script>
+    // Catches failures in loading main.js as a module (e.g. blocked CDN
+    // import) that happen before main.js's own code has a chance to run.
+    window.addEventListener('error', function (e) {
+        var panel = document.querySelector('.start-panel');
+        if (!panel) return;
+        var box = document.getElementById('fatal-error-box');
+        if (!box) {
+            box = document.createElement('div');
+            box.id = 'fatal-error-box';
+            box.style.cssText = 'margin-top:16px;padding:14px;background:rgba(232,67,61,0.12);border:1px solid rgba(232,67,61,0.4);border-radius:3px;font-family:monospace;font-size:0.75rem;text-align:left;color:#e8e6e1;';
+            panel.appendChild(box);
         }
-    </script>
-    
-    <!-- This is the crucial line that loads your game logic -->
-    <script type="module" src="game.js"></script>
+        var msg = (e && e.message) ? e.message : 'Unknown error';
+        box.textContent = 'Failed to load the game engine. Check your connection or ad-blocker, then reload. Details: ' + msg;
+    });
+</script>
+<script type="module" src="main.js"></script>
 </body>
 </html>
